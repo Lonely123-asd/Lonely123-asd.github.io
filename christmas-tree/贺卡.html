@@ -41,12 +41,7 @@
     (() => {
       const canvas = document.getElementById("poster");
       const ctx = canvas.getContext("2d");
-      const localPage = window.location.protocol === "file:" ||
-        ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
-      const pageBase = localPage
-        ? "http://10.27.232.162:8765/贺卡.html"
-        : window.location.href;
-      const destination = new URL("./圣诞节.html", pageBase).href;
+      const destination = "https://lonely123-asd.github.io/christmas-tree/";
       const qrBox = document.getElementById("qrSource");
       const qr = new QRCode(qrBox, {
         text: destination,

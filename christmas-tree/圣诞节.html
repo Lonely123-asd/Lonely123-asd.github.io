@@ -224,7 +224,7 @@
   <main class="page">
     <header class="topbar">
       <span>PINK WINTER · CHRISTMAS</span>
-      <a href="./贺卡.html">打开分享贺卡 ↗</a>
+      <a href="https://lonely123-asd.github.io/christmas-tree/%E8%B4%BA%E5%8D%A1.html">打开分享贺卡 ↗</a>
     </header>
 
     <section class="scene" aria-label="动态粉色圣诞树">
@@ -247,10 +247,6 @@
   <script>
     (() => {
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const cardLink = document.querySelector(".topbar a");
-      const localPage = window.location.protocol === "file:" ||
-        ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
-      if (localPage) cardLink.href = "http://10.27.232.162:8765/贺卡.html";
       const treeCanvas = document.getElementById("treeCanvas");
       const snowCanvas = document.getElementById("snow");
       const tree = treeCanvas.getContext("2d");
