@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#170b1b">
+  <meta name="description" content="一棵会飘雪、闪烁的粉色圣诞树，送给最特别的你。">
+  <title>给最特别的你 · 粉色圣诞树</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #100913;
+      color: #fff7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 78%, rgba(181, 41, 126, .18), transparent 49%),
+        radial-gradient(ellipse at 50% -20%, #48203c 0, #1a0d20 48%, #100913 78%);
+    }
+
+    .page {
+      width: min(100% - 32px, 1024px);
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) 0 max(30px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 42px;
+      color: #f7c5df;
+      font-size: 11px;
+      letter-spacing: .24em;
+    }
+
+    .topbar a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      color: #ffe5f1;
+      text-decoration: none;
+      letter-spacing: .04em;
+      border: 1px solid rgba(255, 207, 231, .36);
+      border-radius: 999px;
+      padding: 14px 14px;
+      touch-action: manipulation;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .topbar a:hover { background: rgba(255, 207, 231, .12); transform: translateY(-1px); }
+
+    .scene {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      min-height: min(78vh, 760px);
+      min-height: min(78svh, 760px);
+      margin-top: 17px;
+      overflow: hidden;
+      place-items: center;
+      border: 1px solid rgba(255, 211, 235, .2);
+      border-radius: 28px;
+      background: #070609;
+      box-shadow: 0 24px 90px rgba(0, 0, 0, .34), inset 0 0 60px rgba(240, 98, 178, .06);
+    }
+
+    .scene::before,
+    .scene::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+    }
+
+    .scene::before {
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(8, 5, 10, .12), rgba(8, 5, 10, .04) 48%, #070609 100%),
+        radial-gradient(ellipse at 50% 67%, rgba(238, 99, 185, .16), transparent 54%);
+    }
+
+    .scene::after {
+      width: min(68vw, 560px);
+      aspect-ratio: 1;
+      top: 28%;
+      border-radius: 50%;
+      background: rgba(245, 112, 190, .08);
+      filter: blur(80px);
+    }
+
+    #snow,
+    #treeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #snow { z-index: 2; pointer-events: none; }
+    #treeCanvas { z-index: 1; pointer-events: none; }
+
+    .greeting {
+      position: absolute;
+      z-index: 3;
+      top: clamp(32px, 7vh, 70px);
+      width: calc(100% - 32px);
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 2px 24px rgba(246, 122, 194, .36);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #ffd1e7;
+      font-size: 10px;
+      letter-spacing: .36em;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: clamp(30px, 7vw, 55px);
+      font-weight: 400;
+      letter-spacing: .08em;
+    }
+
+    .subtitle {
+      margin: 13px 0 0;
+      color: rgba(255, 235, 245, .82);
+      font-size: clamp(13px, 3.2vw, 16px);
+      letter-spacing: .1em;
+    }
+
+    .tree-caption {
+      position: absolute;
+      z-index: 3;
+      bottom: clamp(22px, 4vh, 34px);
+      margin: 0;
+      color: rgba(255, 223, 239, .86);
+      font-size: 13px;
+      letter-spacing: .13em;
+      text-shadow: 0 1px 14px #db5b9c;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      padding-top: 23px;
+    }
+
+    .glow-button {
+      appearance: none;
+      border: 1px solid rgba(255, 211, 235, .48);
+      border-radius: 999px;
+      padding: 13px 24px;
+      color: #fff8fc;
+      background: linear-gradient(135deg, #d74b9a, #a92c79);
+      box-shadow: 0 8px 28px rgba(210, 57, 145, .28);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: .06em;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .glow-button:hover { transform: translateY(-2px); box-shadow: 0 11px 32px rgba(230, 81, 166, .4); }
+    .glow-button:active { transform: translateY(0) scale(.98); }
+    .glow-button:focus-visible, .topbar a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+    .footer {
+      margin: 17px 0 0;
+      color: rgba(255, 222, 239, .56);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-align: center;
+    }
+
+    .heart {
+      position: fixed;
+      z-index: 5;
+      bottom: -28px;
+      color: #ffacd6;
+      pointer-events: none;
+      animation: float-up 2.8s ease-out forwards;
+      filter: drop-shadow(0 0 8px rgba(255, 128, 193, .8));
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.65) rotate(-12deg); }
+      15% { opacity: .95; }
+      100% { opacity: 0; transform: translate3d(var(--drift), -105vh, 0) scale(1.25) rotate(18deg); }
+    }
+
+    @media (max-width: 600px) {
+      .page { width: min(100% - 20px, 1024px); }
+      .scene { min-height: min(73vh, 690px); min-height: min(73svh, 690px); border-radius: 22px; }
+      .topbar { font-size: 9px; letter-spacing: .17em; }
+      .topbar a { min-height: 46px; padding: 14px 12px; font-size: 11px; }
+      .tree-caption { bottom: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+      .heart { animation-duration: .01ms; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <span>PINK WINTER · CHRISTMAS</span>
+      <a href="./贺卡.html">打开分享贺卡 ↗</a>
+    </header>
+
+    <section class="scene" aria-label="动态粉色圣诞树">
+      <canvas id="snow" aria-hidden="true"></canvas>
+      <canvas id="treeCanvas" aria-hidden="true"></canvas>
+      <div class="greeting">
+        <p class="eyebrow">A LITTLE CHRISTMAS SURPRISE</p>
+        <h1>圣诞快乐</h1>
+        <p class="subtitle">愿你的冬天，被温柔和粉色包围</p>
+      </div>
+      <p class="tree-caption">To: 给最特别的你</p>
+    </section>
+
+    <div class="actions">
+      <button class="glow-button" id="heartButton" type="button">点亮一颗心 ♥</button>
+    </div>
+    <p class="footer">愿每一个闪光的瞬间，都有你在身边</p>
+  </main>
+
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const cardLink = document.querySelector(".topbar a");
+      const localPage = window.location.protocol === "file:" ||
+        ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
+      if (localPage) cardLink.href = "http://10.27.232.162:8765/贺卡.html";
+      const treeCanvas = document.getElementById("treeCanvas");
+      const snowCanvas = document.getElementById("snow");
+      const tree = treeCanvas.getContext("2d");
+      const snow = snowCanvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let scale = 1;
+      const particles = [];
+      let flakes = [];
+
+      function resize() {
+        const bounds = treeCanvas.getBoundingClientRect();
+        width = bounds.width;
+        height = bounds.height;
+        scale = Math.min(window.devicePixelRatio || 1, 2);
+        for (const canvas of [treeCanvas, snowCanvas]) {
+          canvas.width = Math.round(width * scale);
+          canvas.height = Math.round(height * scale);
+          canvas.getContext("2d").setTransform(scale, 0, 0, scale, 0, 0);
+        }
+        generateScene();
+        drawTree(0);
+        drawSnow(0);
+      }
+
+      function generateScene() {
+        particles.length = 0;
+        const treeCount = Math.min(14000, Math.max(7000, Math.round(width * height / 37)));
+        const spiralCount = Math.floor(treeCount * .7);
+
+        for (let i = 0; i < spiralCount; i++) {
+          const u = Math.random();
+          const h = Math.pow(u, 1.6);
+          const y = 12 * h + .2;
+          let radius = Math.pow(1 - h, 1.1) * 3.2;
+          const branchWave = Math.max(0, Math.sin((h * 5.8 + .15) * Math.PI * 2));
+          radius *= 1 + .65 * branchWave;
+          const angle = u * 9 * Math.PI * 2 + (Math.random() - .5) * .44;
+          radius *= .85 + Math.random() * .23;
+          const midBoost = Math.max(.15, 1 - Math.abs(h - .55) * 1.5);
+          const pink = Math.random() < .08;
+          const red = pink ? 255 : Math.min(255, 202 + Math.round(44 * midBoost) + Math.round(Math.random() * 15));
+          const green = pink ? 235 : 77 + Math.round(75 * midBoost) + Math.round(Math.random() * 17);
+          const blue = pink ? 250 : 139 + Math.round(78 * midBoost) + Math.round(Math.random() * 16);
+          particles.push({
+            x: Math.cos(angle) * radius,
+            y,
+            z: Math.sin(angle) * radius,
+            color: `rgb(${red} ${green} ${blue})`,
+            alpha: .78 + Math.random() * .22,
+            size: pink ? 1.7 : 1,
+            glow: pink
+          });
+        }
+
+        for (let i = spiralCount; i < treeCount; i++) {
+          const h = Math.pow(Math.random(), 1.9);
+          let radius = Math.pow(1 - h, 1.1) * 4.3;
+          const branchWave = Math.max(0, Math.sin((h * 5.8 + .15) * Math.PI * 2));
+          radius *= 1 + .65 * branchWave;
+          radius *= Math.sqrt(Math.random());
+          const angle = Math.random() * Math.PI * 2;
+          const red = 212 + Math.round(Math.random() * 43);
+          const green = 93 + Math.round(Math.random() * 57);
+          const blue = 161 + Math.round(Math.random() * 78);
+          particles.push({
+            x: Math.cos(angle) * radius + (Math.random() - .5) * .16,
+            y: 12 * h + .2 + (Math.random() - .5) * .16,
+            z: Math.sin(angle) * radius + (Math.random() - .5) * .16,
+            color: `rgb(${red} ${green} ${blue})`,
+            alpha: .7 + Math.random() * .3,
+            size: 1,
+            glow: false
+          });
+        }
+
+        const rings = [4.6, 6, 7.4, 8.8, 10.2, 11.4];
+        const groundCount = Math.min(2000, Math.max(800, Math.round(width * height / 230)));
+        for (let i = 0; i < groundCount; i++) {
+          const ring = rings[Math.floor(Math.random() * rings.length)];
+          const radius = ring + (Math.random() + Math.random() + Math.random() - 1.5) * .3;
+          const angle = Math.random() * Math.PI * 2;
+          const bright = Math.random() < .15;
+          particles.push({
+            x: Math.cos(angle) * radius,
+            y: -.25,
+            z: Math.sin(angle) * radius,
+            color: bright ? "#ffe8f5" : "#df9bc7",
+            alpha: .48 + Math.random() * .5,
+            size: bright ? 1.4 : .8,
+            glow: bright
+          });
+        }
+
+        const starCount = Math.min(900, Math.max(400, Math.round(width * height / 500)));
+        for (let i = 0; i < starCount; i++) {
+          const bright = Math.random() < .4;
+          particles.push({
+            x: -18 + Math.random() * 36,
+            y: 3 + Math.random() * 15,
+            z: -18 + Math.random() * 36,
+            color: bright ? "#ffeaf6" : "#cf9cbe",
+            alpha: .25 + Math.random() * .55,
+            size: .65 + Math.random() * .55,
+            glow: bright
+          });
+        }
+
+        let heartCount = 0;
+        while (heartCount < 650) {
+          const x = -1.3 + Math.random() * 2.6;
+          const y = -1.4 + Math.random() * 2.8;
+          if (Math.pow(x * x + y * y - 1, 3) - x * x * Math.pow(y, 3) > 0) continue;
+          const brightness = Math.max(.35, 1.15 - .5 * Math.hypot(x, y));
+          const red = Math.min(255, Math.round(160 * brightness + 95));
+          const green = Math.min(255, Math.round(105 * brightness + 60));
+          const blue = Math.min(255, Math.round(175 * brightness + 70));
+          particles.push({
+            x: x * .72,
+            y: 12.05 + (y + 1) * .45,
+            z: (Math.random() - .5) * .36,
+            color: `rgb(${red} ${green} ${blue})`,
+            alpha: .82 + Math.random() * .18,
+            size: 1.4,
+            glow: true
+          });
+          heartCount++;
+        }
+
+        flakes = Array.from({ length: 35 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: 2.5 + Math.random() * Math.min(5, width / 100),
+          speed: .35 + Math.random() * .75,
+          sway: .3 + Math.random() * .8,
+          phase: Math.random() * Math.PI * 2,
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed: (Math.random() - .5) * .8
+        }));
+      }
+
+      function drawTree(time) {
+        tree.clearRect(0, 0, width, height);
+        const angle = time * .00028;
+        const cosAngle = Math.cos(angle);
+        const sinAngle = Math.sin(angle);
+        const cosPitch = Math.cos(-.25);
+        const sinPitch = Math.sin(-.25);
+        const cameraHeight = 6;
+        const cameraDistance = 13;
+        const centerX = width / 2;
+        const centerY = height * .67;
+        const visible = [];
+
+        for (const point of particles) {
+          const rotatedX = point.x * cosAngle - point.z * sinAngle;
+          const rotatedZ = point.x * sinAngle + point.z * cosAngle;
+          const projectedY = point.y * cosPitch - rotatedZ * sinPitch - cameraHeight;
+          const depth = point.y * sinPitch + rotatedZ * cosPitch + cameraDistance;
+          if (depth <= .1) continue;
+          const factor = height * .63 / depth;
+          point.screenX = centerX + rotatedX * factor;
+          const projectedScreenY = centerY - projectedY * factor;
+          point.screenY = height * .5 + (projectedScreenY - height * .5) * .66;
+          point.depth = depth;
+          point.dotSize = Math.max(.8, 3.6 - depth * .13) * point.size;
+          if (point.screenX > -8 && point.screenX < width + 8 && point.screenY > -8 && point.screenY < height + 8) {
+            visible.push(point);
+          }
+        }
+
+        visible.sort((a, b) => b.depth - a.depth);
+        for (const point of visible) {
+          const size = point.dotSize;
+          if (point.glow) {
+            tree.globalAlpha = point.alpha * .17;
+            tree.fillStyle = point.color;
+            tree.fillRect(point.screenX - size, point.screenY - size, size * 2, size * 2);
+          }
+          tree.globalAlpha = point.alpha;
+          tree.fillStyle = point.color;
+          tree.fillRect(point.screenX - size / 2, point.screenY - size / 2, size, size);
+        }
+
+        const topperY = 13;
+        const topperDepth = topperY * sinPitch + cameraDistance;
+        const topperScale = height * .63 / topperDepth;
+        const topperProjectedY = centerY - (topperY * cosPitch - cameraHeight) * topperScale;
+        const topperScreenY = height * .5 + (topperProjectedY - height * .5) * .66;
+        const heartSize = Math.min(34, Math.max(19, width * .035));
+        tree.save();
+        tree.translate(centerX, topperScreenY);
+        tree.rotate(Math.sin(time / 1600) * .05);
+        tree.globalAlpha = .9;
+        tree.fillStyle = "#ffb5dc";
+        tree.shadowColor = "#ff75c3";
+        tree.shadowBlur = 18 + Math.sin(time / 420) * 5;
+        tree.beginPath();
+        tree.moveTo(0, heartSize * .38);
+        tree.bezierCurveTo(-heartSize * .14, heartSize * .2, -heartSize * .95, -heartSize * .14, -heartSize * .55, -heartSize * .68);
+        tree.bezierCurveTo(-heartSize * .3, -heartSize * .98, -heartSize * .04, -heartSize * .69, 0, -heartSize * .49);
+        tree.bezierCurveTo(heartSize * .04, -heartSize * .69, heartSize * .3, -heartSize * .98, heartSize * .55, -heartSize * .68);
+        tree.bezierCurveTo(heartSize * .95, -heartSize * .14, heartSize * .14, heartSize * .2, 0, heartSize * .38);
+        tree.fill();
+        tree.restore();
+        tree.globalAlpha = 1;
+      }
+
+      function drawSnow(delta = 0) {
+        snow.clearRect(0, 0, width, height);
+        for (const flake of flakes) {
+          flake.y += flake.speed * delta;
+          flake.x += Math.sin(flake.phase) * flake.sway * delta * 18;
+          flake.phase += flake.rotationSpeed * delta;
+          flake.rotation += flake.rotationSpeed * delta;
+          if (flake.y > height + flake.size) {
+            flake.y = -flake.size - Math.random() * height * .2;
+            flake.x = Math.random() * width;
+          }
+
+          const fade = Math.min(1, (flake.y + flake.size) / 24, (height - flake.y + flake.size) / 36);
+          snow.save();
+          snow.translate(flake.x, flake.y);
+          snow.rotate(flake.rotation);
+          snow.globalAlpha = Math.max(0, fade) * .86;
+          snow.strokeStyle = "#fff8fd";
+          snow.lineWidth = .85;
+          snow.shadowColor = "#f4b7df";
+          snow.shadowBlur = flake.size * 1.3;
+          for (let branch = 0; branch < 6; branch++) {
+            const angle = branch * Math.PI / 3;
+            const endX = Math.cos(angle) * flake.size;
+            const endY = Math.sin(angle) * flake.size;
+            snow.beginPath();
+            snow.moveTo(0, 0);
+            snow.lineTo(endX, endY);
+            snow.stroke();
+            for (let fork = 1; fork <= 2; fork++) {
+              const ratio = fork / 3;
+              const forkX = endX * ratio;
+              const forkY = endY * ratio;
+              for (const direction of [-1, 1]) {
+                const forkAngle = angle + direction * Math.PI / 3;
+                snow.beginPath();
+                snow.moveTo(forkX, forkY);
+                snow.lineTo(forkX + Math.cos(forkAngle) * flake.size * .26, forkY + Math.sin(forkAngle) * flake.size * .26);
+                snow.stroke();
+              }
+            }
+          }
+          snow.fillStyle = "#fff";
+          snow.beginPath();
+          snow.arc(0, 0, Math.max(.7, flake.size * .14), 0, Math.PI * 2);
+          snow.fill();
+          snow.restore();
+        }
+      }
+
+      let previousTime = 0;
+      function animate(time) {
+        const delta = previousTime ? Math.min((time - previousTime) / 16.67, 2.4) : 0;
+        previousTime = time;
+        drawTree(time);
+        drawSnow(delta);
+        if (!reducedMotion) window.requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", resize, { passive: true });
+      resize();
+      animate(0);
+
+      document.getElementById("heartButton").addEventListener("click", () => {
+        for (let i = 0; i < 12; i++) {
+          const heart = document.createElement("span");
+          heart.className = "heart";
+          heart.textContent = Math.random() > .45 ? "♥" : "✦";
+          heart.style.left = `${8 + Math.random() * 84}%`;
+          heart.style.fontSize = `${14 + Math.random() * 18}px`;
+          heart.style.setProperty("--drift", `${(Math.random() - .5) * 150}px`);
+          document.body.appendChild(heart);
+          heart.addEventListener("animationend", () => heart.remove(), { once: true });
+        }
+      });
+
+      if (reducedMotion) {
+        drawTree(0);
+        drawSnow(0);
+      }
+    })();
+  </script>
+</body>
+</html>
